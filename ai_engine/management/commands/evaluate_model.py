@@ -1,4 +1,5 @@
 from django.core.management.base import BaseCommand, CommandError
+from django.db import DatabaseError
 
 from ai_engine.classifier import LABELS, ComplaintClassifier, load_corpus, train_and_evaluate
 from ai_engine.models import AIPrediction
@@ -15,11 +16,15 @@ class Command(BaseCommand):
         macro_f1 = card["metrics"]["macro_f1"]
         self.stdout.write(f"Corpus cross-validated macro-F1: {macro_f1:.3f}")
 
-        reviewed = list(
-            AIPrediction.objects.exclude(final_category="")
-            .filter(final_category__in=LABELS)
-            .values_list("input_text", "final_category")
-        )
+        try:
+            reviewed = list(
+                AIPrediction.objects.exclude(final_category="")
+                .filter(final_category__in=LABELS)
+                .values_list("input_text", "final_category")
+            )
+        except DatabaseError:
+            # No migrated database (e.g. a CI job that only checks the model).
+            reviewed = []
         if reviewed:
             classifier = ComplaintClassifier()
             correct = sum(
