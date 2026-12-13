@@ -194,7 +194,12 @@
             "Content-Type": "application/json",
             "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")?.value || "",
           },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify({
+            text,
+            title: document.getElementById("id_title")?.value || "",
+            latitude: document.getElementById("id_latitude")?.value || null,
+            longitude: document.getElementById("id_longitude")?.value || null,
+          }),
         });
         if (!response.ok) throw new Error(`Prediction request returned ${response.status}`);
         const data = await response.json();
@@ -202,13 +207,25 @@
         const option = Array.from(category.options).find((item) => item.value === prediction.category);
         if (option) category.value = option.value;
         const confidence = Math.round(prediction.confidence * 100);
-        output.textContent = `Suggested: ${option ? option.text : prediction.category} · ${confidence}% confidence${prediction.needs_human_review ? " · please review this suggestion" : ""}.`;
+        const similar = (data.similar_reports || []).length;
+        output.textContent = `Suggested: ${option ? option.text : prediction.category} · ${confidence}% confidence${prediction.needs_human_review ? " · please review this suggestion" : ""}.${similar ? ` You have ${similar} similar report${similar > 1 ? "s" : ""} already—check it isn't a duplicate.` : ""}`;
       } catch (error) {
         console.error("Could not get an AI category suggestion", error);
         output.textContent = "The suggestion is unavailable right now. You can still choose a category yourself.";
       } finally {
         button.disabled = false;
       }
+    });
+  }
+
+  function initSampleChips() {
+    const field = document.getElementById("description");
+    document.querySelectorAll("[data-sample]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (!field) return;
+        field.value = chip.dataset.sample;
+        field.focus();
+      });
     });
   }
 
@@ -299,6 +316,7 @@
     initComplaintDetailMap();
     initCharts();
     initAiSuggestion();
+    initSampleChips();
     initProductGuide();
   });
 })();

@@ -39,6 +39,20 @@
   </div>
 </section>
 
+{% if demo_mode %}
+<section class="demo-panel" aria-label="Try the live demo">
+  <div>
+    <span class="eyebrow"><span class="live-dot"></span> LIVE DEMO · NO SIGN-UP</span>
+    <h2>Explore CivicLens with one click.</h2>
+    <p>Sample data from a fictional city team in Ahmedabad. Try reporting an issue as a resident, then see AI triage, duplicate detection and model monitoring as staff.</p>
+  </div>
+  <div class="demo-actions">
+    <form method="post" action="{% url 'demo-login' 'resident' %}">{% csrf_token %}<button class="btn btn-primary btn-lg w-100" type="submit">Try as a resident →</button></form>
+    <form method="post" action="{% url 'demo-login' 'staff' %}">{% csrf_token %}<button class="btn btn-outline-primary btn-lg w-100" type="submit">Try as city staff →</button></form>
+  </div>
+</section>
+{% endif %}
+
 <section class="role-cards" aria-label="Choose your workspace">
   <a class="role-card citizen-card" href="{% url 'resident-register' %}">
     <span class="role-number">01 / RESIDENTS</span>

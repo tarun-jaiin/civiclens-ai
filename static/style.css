@@ -298,3 +298,18 @@ textarea.form-control { min-height: 98px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* AI platform upgrade */
+.demo-panel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; margin: 0 0 1.4rem; padding: 1.8rem 2rem; border: 1px solid rgba(49,91,214,.18); border-radius: 22px; background: linear-gradient(135deg, #f4f7ff, #eefaf6); box-shadow: var(--shadow); }
+.demo-panel h2 { margin: .6rem 0 .4rem; font-size: 1.45rem; font-weight: 760; letter-spacing: -.03em; }
+.demo-panel p { margin: 0; color: #607086; font-size: .9rem; }
+.demo-actions { display: grid; gap: .7rem; }
+.ai-rationale { color: #45556b; font-size: .8rem; line-height: 1.55; }
+.model-meta { margin: .35rem 0 0; color: #8d99aa; font-size: .7rem; }
+.duplicate-list { margin: 0; padding: 0; list-style: none; }
+.duplicate-list li { padding: .6rem 0; border-bottom: 1px solid var(--line); font-size: .82rem; }
+.duplicate-list li:last-child { border-bottom: 0; }
+.duplicate-list small { display: block; margin-top: .15rem; color: #8d99aa; font-size: .7rem; }
+.f1-bar { display: inline-block; min-width: 3.2rem; padding: .1rem .45rem; border-radius: 6px; background: linear-gradient(90deg, rgba(22,141,125,.22) calc(var(--f1) * 100%), rgba(220,100,86,.08) 0); font-variant-numeric: tabular-nums; }
+.sample-chips .btn { font-size: .72rem; font-weight: 600; }
+@media (max-width: 860px) { .demo-panel { grid-template-columns: 1fr; padding: 1.4rem; } }

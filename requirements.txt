@@ -11,3 +11,4 @@ gunicorn>=23,<24
 psycopg[binary]>=3.2,<4
 whitenoise>=6.8,<7
 django-storages[s3]>=1.14.4,<2.0
+anthropic>=2.20,<3.0

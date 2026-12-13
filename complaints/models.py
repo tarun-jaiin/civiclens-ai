@@ -91,6 +91,8 @@ class ComplaintHistory(models.Model):
         ("CREATED", "Report created"),
         ("STATUS", "Status changed"),
         ("PRIORITY", "Priority changed"),
+        ("CATEGORY", "Category changed"),
+        ("AI_TRIAGE", "AI triage suggestion"),
         ("ASSIGNMENT", "Assignment changed"),
         ("FEEDBACK", "Resolution feedback"),
         ("UPDATED", "Report edited"),

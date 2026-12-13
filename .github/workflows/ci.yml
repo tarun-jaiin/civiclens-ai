@@ -33,3 +33,6 @@ jobs:
 
       - name: Run test suite
         run: python manage.py test
+
+      - name: AI quality gate (cross-validated macro-F1)
+        run: python manage.py evaluate_model --min-macro-f1 0.55

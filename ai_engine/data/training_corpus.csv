@@ -1,0 +1,199 @@
+category,text
+ROAD_DAMAGE,Large pothole on main road near school making it unsafe for children and cyclists.
+ROAD_DAMAGE,Cracked asphalt on busy highway lane causing traffic jams and vehicle damage.
+ROAD_DAMAGE,Road surface broken near bus stop and vehicles bump heavily during rain.
+ROAD_DAMAGE,Deep crater in the middle of SG Highway service lane; two bikes skidded today.
+ROAD_DAMAGE,The newly laid road has already caved in near the metro pillar.
+ROAD_DAMAGE,Speed breaker has been dug out and left with sharp broken edges.
+ROAD_DAMAGE,Paver blocks on our society approach road are uprooted and loose.
+ROAD_DAMAGE,Huge gaddha on the road outside the hospital gate; ambulances slow down.
+ROAD_DAMAGE,Road was dug for cable work two weeks ago and never resurfaced.
+ROAD_DAMAGE,Edges of the flyover ramp are crumbling and there is loose gravel everywhere.
+ROAD_DAMAGE,Multiple potholes filled with rainwater; you cannot see how deep they are.
+ROAD_DAMAGE,The footpath slabs are broken and an elderly man tripped this morning.
+ROAD_DAMAGE,Uneven road patch after pipeline repair is damaging car suspensions.
+ROAD_DAMAGE,Tar has melted and peeled off leaving a rough stretch near the bridge.
+ROAD_DAMAGE,The divider is broken and concrete pieces are lying on the carriageway.
+ROAD_DAMAGE,Sinkhole forming at the corner of the market road.
+ROAD_DAMAGE,Our lane has not been repaired in years and is full of ruts.
+ROAD_DAMAGE,Manhole frame sits two inches above the road surface causing bumps.
+ROAD_DAMAGE,Bridge expansion joint has a wide gap that is catching scooter tyres.
+ROAD_DAMAGE,Road near the railway crossing is completely broken after monsoon.
+ROAD_DAMAGE,Rasta bilkul toot gaya hai near the vegetable market please repair.
+ROAD_DAMAGE,Gravel spread after road repair is making two-wheelers slip.
+GARBAGE,Garbage dumped near market square creating foul smell and attracting stray dogs.
+GARBAGE,Overflowing bins outside residential blocks and litter spread across the pavement.
+GARBAGE,Uncollected waste in public park causing sanitation concerns after the festival.
+GARBAGE,Door-to-door garbage van has not come to our society for four days.
+GARBAGE,People are burning plastic waste on the empty plot behind the school.
+GARBAGE,Construction debris dumped on the roadside is blocking half the lane.
+GARBAGE,Dead animal lying near the bus stand since yesterday; nobody removed it.
+GARBAGE,Kachra pile near the temple is rotting and full of flies.
+GARBAGE,Community dustbin is broken and waste spills onto the street.
+GARBAGE,Hotel waste is being thrown into the open nala every night.
+GARBAGE,Sweeper has not cleaned our street this week; leaves and plastic everywhere.
+GARBAGE,Medical waste including syringes found dumped near the clinic.
+GARBAGE,The lake front is covered with plastic bottles and food packets.
+GARBAGE,Garbage collection point is too close to homes and smells terrible.
+GARBAGE,Wet and dry waste are being mixed by the collection staff.
+GARBAGE,Old mattresses and furniture dumped on the footpath outside the complex.
+GARBAGE,Stray cattle are tearing open garbage bags at the corner every morning.
+GARBAGE,Overflowing waste container near the school canteen attracts rats.
+GARBAGE,Litter after the weekend market is never cleared on Monday.
+GARBAGE,Landfill smoke is drifting into the residential area at night.
+GARBAGE,E-waste and broken bulbs dumped in the society common area.
+GARBAGE,No dustbins at all along the riverfront walkway.
+WATER_LEAKAGE,Water pipe burst near apartment complex causing flooding and property damage.
+WATER_LEAKAGE,Leakage from underground water tank is wasting potable water and wetting the road.
+WATER_LEAKAGE,Continuous water leak from street line creating puddles and possible contamination.
+WATER_LEAKAGE,A leaking pipe is spraying water across the street.
+WATER_LEAKAGE,Main supply line is leaking at the joint and water has been flowing since morning.
+WATER_LEAKAGE,Valve chamber near the park overflows every time supply starts.
+WATER_LEAKAGE,Fresh water gushing out of a cracked pipe under the footpath.
+WATER_LEAKAGE,Paani ki pipeline leak ho rahi hai outside house number 12.
+WATER_LEAKAGE,Water is seeping from the road surface; probably an underground pipe crack.
+WATER_LEAKAGE,Public tap is broken and runs nonstop wasting water.
+WATER_LEAKAGE,Overhead tank of the municipal building is overflowing for hours.
+WATER_LEAKAGE,Leaking hydrant has created a slippery patch at the junction.
+WATER_LEAKAGE,Pipe damaged during road digging is now leaking heavily.
+WATER_LEAKAGE,Drinking water line leak is mixing with dirty water near the drain.
+WATER_LEAKAGE,Every morning a fountain of water comes from the broken connection near the shop.
+WATER_LEAKAGE,Water meter connection leaking and the basement is getting wet.
+WATER_LEAKAGE,Small leak has become a big stream after two days.
+WATER_LEAKAGE,Pipeline joint under the bridge drips constantly.
+WATER_LEAKAGE,Leaking supply pipe has eroded the soil under the pavement.
+WATER_LEAKAGE,Burst pipe flooding the society parking.
+WATER_LEAKAGE,Water wasted from a broken municipal pipe near the school gate.
+WATER_LEAKAGE,Valve gland leak at the pumping station road.
+WATER_SUPPLY,Our neighbourhood has had no running water since yesterday.
+WATER_SUPPLY,The municipal water supply is irregular and pressure is very low.
+WATER_SUPPLY,Residents have not received the scheduled water delivery.
+WATER_SUPPLY,Tap water service is interrupted across the apartment block.
+WATER_SUPPLY,Water comes only for twenty minutes a day which is not enough.
+WATER_SUPPLY,The tap water is yellow and smells bad.
+WATER_SUPPLY,Muddy water is coming from taps after the repair work.
+WATER_SUPPLY,Third floor flats get no water because pressure is too low.
+WATER_SUPPLY,Supply timing changed without notice and we missed water today.
+WATER_SUPPLY,Paani nahi aa raha teen din se in our chawl.
+WATER_SUPPLY,Water tanker promised by the ward office never arrived.
+WATER_SUPPLY,Drinking water tastes salty and people are falling sick.
+WATER_SUPPLY,Our new connection request is pending for two months.
+WATER_SUPPLY,Water supply stops halfway through the scheduled slot every day.
+WATER_SUPPLY,Contaminated water with worms came from the tap this morning.
+WATER_SUPPLY,Entire sector has dry taps during peak summer.
+WATER_SUPPLY,The borewell pump for the colony has stopped working.
+WATER_SUPPLY,Water pressure so low that the overhead tank never fills.
+WATER_SUPPLY,Frothy water with a chemical smell coming from the municipal line.
+WATER_SUPPLY,No water supply on our street while the next street has water.
+WATER_SUPPLY,Water is supplied at 3 am which is impossible for residents.
+WATER_SUPPLY,Hand pump in the slum area has run dry.
+STREETLIGHT,Streetlamp is not working near the intersection and pedestrians feel unsafe at night.
+STREETLIGHT,Broken street light on residential street has been dark for several days.
+STREETLIGHT,Power outage in public lighting near bus stop leaving the area unsafe.
+STREETLIGHT,The lamp on the footpath stays off after sunset.
+STREETLIGHT,Street lights stay on during the whole day wasting electricity.
+STREETLIGHT,The pole light keeps flickering on and off all night.
+STREETLIGHT,Entire stretch of the ring road is dark after 8 pm.
+STREETLIGHT,Light pole is leaning dangerously after the storm.
+STREETLIGHT,Bulb is fused in the lamp outside the girls hostel.
+STREETLIGHT,Batti band hai in our gali for one week.
+STREETLIGHT,Park lights are not working and people avoid evening walks.
+STREETLIGHT,The high mast light at the circle is not switched on.
+STREETLIGHT,Streetlight cable stolen and the whole lane is dark.
+STREETLIGHT,The underpass has no lighting and women feel unsafe.
+STREETLIGHT,Solar street lights in the colony stopped charging.
+STREETLIGHT,Lamp cover is broken and the light is very dim.
+STREETLIGHT,Half the lights on the bridge are not working.
+STREETLIGHT,Dark corner near the ATM because the street lamp is dead.
+STREETLIGHT,Light near the bus depot turns off by midnight.
+STREETLIGHT,New LED lights installed last month are already off.
+STREETLIGHT,No lighting on the jogging track after sunset.
+STREETLIGHT,Street lamp timer is wrong and lights come on at 10 pm.
+TRAFFIC_SIGNALS,Traffic lights at the main junction are not changing from red.
+TRAFFIC_SIGNALS,The pedestrian crossing signal is broken near the school.
+TRAFFIC_SIGNALS,A traffic signal is dark and vehicles are crossing unsafely.
+TRAFFIC_SIGNALS,The junction signal is malfunctioning and causing long queues.
+TRAFFIC_SIGNALS,Signal shows green in both directions at the same time.
+TRAFFIC_SIGNALS,Countdown timer on the signal is stuck at zero.
+TRAFFIC_SIGNALS,Traffic light is blinking yellow all day at the busy crossroads.
+TRAFFIC_SIGNALS,Red light is too short and pedestrians cannot cross in time.
+TRAFFIC_SIGNALS,Signal pole was hit by a truck and is bent towards the road.
+TRAFFIC_SIGNALS,Signal band hai at the circle and there is total chaos.
+TRAFFIC_SIGNALS,The right turn arrow never turns green.
+TRAFFIC_SIGNALS,Pedestrian button at the zebra crossing does nothing.
+TRAFFIC_SIGNALS,Signal lights are covered by tree branches and invisible.
+TRAFFIC_SIGNALS,The new signal near the mall is not synchronised with the next one.
+TRAFFIC_SIGNALS,Audio beeper for blind pedestrians has stopped working.
+TRAFFIC_SIGNALS,Traffic signal stays red for five minutes causing a jam.
+TRAFFIC_SIGNALS,The signal head has turned and faces the wrong lane.
+TRAFFIC_SIGNALS,Signal at the hospital junction switches off during power cuts.
+TRAFFIC_SIGNALS,Green phase for the main road is too short during office hours.
+TRAFFIC_SIGNALS,One of the three signal lamps is fused so you cannot tell if it is red.
+TRAFFIC_SIGNALS,Railway crossing warning lights are not working.
+TRAFFIC_SIGNALS,School zone flashing signal is off.
+DRAINAGE,Blocked drain overflowing on the road and causing traffic disruption after rain.
+DRAINAGE,Open drain clogged with plastic and garbage causing sewage backup.
+DRAINAGE,Sewage water stagnant in the neighbourhood drain after heavy rainfall.
+DRAINAGE,Storm water is not draining from the street.
+DRAINAGE,Gutter water is entering ground floor homes.
+DRAINAGE,Sewer line is choked and black water is coming out of the chamber.
+DRAINAGE,Waterlogging knee deep in the underpass after one hour of rain.
+DRAINAGE,Nala has not been desilted before monsoon.
+DRAINAGE,Bad smell from the open sewer next to the playground.
+DRAINAGE,Gutter ka paani road par beh raha hai near the masjid.
+DRAINAGE,Mosquitoes breeding in the stagnant drain water.
+DRAINAGE,Drain cover grating is clogged so rain water pools on the road.
+DRAINAGE,Sewage overflow in the society compound every evening.
+DRAINAGE,Storm drain outlet is blocked by construction material.
+DRAINAGE,Our lane floods every time it rains because there is no drain.
+DRAINAGE,Septic overflow is flowing into the street.
+DRAINAGE,Drainage pipe broken and dirty water seeps into the basement.
+DRAINAGE,Rain water collects in front of the school gate for days.
+DRAINAGE,Sewer chamber is overflowing near the vegetable vendors.
+DRAINAGE,Clogged culvert under the road is causing flooding upstream.
+DRAINAGE,Drain water backflow into bathrooms during rain.
+DRAINAGE,Stagnant water pool near the bus stop has turned green.
+PUBLIC_SAFETY,A fallen tree is blocking the sidewalk and creating a safety hazard.
+PUBLIC_SAFETY,A damaged manhole cover is dangerous for pedestrians.
+PUBLIC_SAFETY,Exposed electrical wires are hanging near a public walkway.
+PUBLIC_SAFETY,A loose structure in the park could fall on visitors.
+PUBLIC_SAFETY,Open manhole without any cover on the main road.
+PUBLIC_SAFETY,Old building facade is cracking and pieces are falling on the footpath.
+PUBLIC_SAFETY,Live wire touching the metal fence near the playground.
+PUBLIC_SAFETY,Hoarding frame is swaying in the wind above the bus stop.
+PUBLIC_SAFETY,Stray dog pack attacking children near the school.
+PUBLIC_SAFETY,Transformer is sparking and making loud noises.
+PUBLIC_SAFETY,Huge tree branch is hanging over the road and may fall.
+PUBLIC_SAFETY,Bijli ka taar neeche latak raha hai near the tea stall.
+PUBLIC_SAFETY,Railing on the bridge is broken and there is a steep drop.
+PUBLIC_SAFETY,Gas smell near the pipeline chamber on our street.
+PUBLIC_SAFETY,Construction site has no barricades and an open pit beside the road.
+PUBLIC_SAFETY,Wall of the old water tank has cracks and looks ready to collapse.
+PUBLIC_SAFETY,Lift in the municipal building gets stuck with people inside.
+PUBLIC_SAFETY,Open borewell on the vacant plot is uncovered.
+PUBLIC_SAFETY,Electric junction box door is open with exposed connections.
+PUBLIC_SAFETY,Snake spotted repeatedly in the park bushes near the kids area.
+PUBLIC_SAFETY,Broken glass all over the playground slide.
+PUBLIC_SAFETY,Fire extinguishers at the community hall are empty and expired.
+OTHER,Damaged public bench at the park entrance needs replacement.
+OTHER,Broken signboard near the community center needs maintenance.
+OTHER,A public facility needs maintenance.
+OTHER,Public toilet near the station is locked during the day.
+OTHER,Loudspeaker noise from the event hall continues past midnight.
+OTHER,Illegal parking on the footpath outside the shopping complex.
+OTHER,Encroachment by hawkers has blocked the pedestrian path.
+OTHER,The park gate is closed during official opening hours.
+OTHER,Graffiti painted on the walls of the heritage building.
+OTHER,Bus shelter roof sheets are missing.
+OTHER,Library reading room fans are not working.
+OTHER,The public gym equipment in the garden is rusted.
+OTHER,Request to plant trees along the new road.
+OTHER,Street name board shows the wrong name.
+OTHER,Stray cattle sitting in the middle of the road near the market.
+OTHER,Abandoned vehicle parked on our street for months.
+OTHER,Community hall booking website is not working.
+OTHER,Need a speed camera near the college because people race at night.
+OTHER,Public drinking water cooler at the garden is not cold.
+OTHER,Children's play area sand pit needs fresh sand.
+OTHER,Benches at the bus stop are occupied by shop goods.
+OTHER,Property tax receipt has the wrong owner name.
