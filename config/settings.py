@@ -89,6 +89,35 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "ai_triage": os.environ.get("AI_TRIAGE_RATE", "20/min"),
+    },
+}
+
+# Public demo: one-click sign-in as fictional resident/staff accounts with
+# seeded data. On by default on Vercel so the portfolio deployment is
+# explorable; set CIVICLENS_DEMO_MODE=false for a real deployment.
+DEMO_MODE = os.environ.get("CIVICLENS_DEMO_MODE", str(IS_VERCEL)).lower() == "true"
+# Apply migrations and seed demo data when a serverless instance starts.
+AUTO_MIGRATE = os.environ.get("CIVICLENS_AUTO_MIGRATE", str(IS_VERCEL)).lower() == "true"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "structured": {
+            "format": "%(asctime)s level=%(levelname)s logger=%(name)s %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "structured"},
+    },
+    "root": {"handlers": ["console"], "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO")},
+    "loggers": {
+        "django.db.backends": {"level": "WARNING"},
+        "httpx": {"level": "WARNING"},
+        "httpx2": {"level": "WARNING"},
+    },
 }
 
 database_url = os.environ.get("DATABASE_URL")

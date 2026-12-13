@@ -2,7 +2,19 @@
 
 **A civic issue reporting and operations prototype.** Residents submit local problems—including road damage, water supply, traffic signals, and public safety—with a map pin and optional photo. Authorized city staff review a separate citywide queue, update report status, and use map, chart, and AI-assisted triage views.
 
-> **Prototype notice:** this is a portfolio/demo application, not a municipal production service. The included classifier uses a small synthetic starter dataset. Model output and rule-based priority suggestions are not validated for operational decisions; staff must review them. Do not enter sensitive personal information.
+**Live demo:** [civiclens-ai-green.vercel.app](https://civiclens-ai-green.vercel.app): click **Try as a resident** or **Try as city staff**. No sign-up needed; all people and reports in the demo are fictional.
+
+### What makes it more than a CRUD app
+
+- **AI triage pipeline:** Claude with structured JSON output when an API key is configured, plus a local scikit-learn classifier as an always-available fallback. Personal data is redacted before any text leaves the app.
+- **Location-aware duplicate detection:** text similarity, distance and recency combined, so three reports of the same pothole are linked and raise its priority.
+- **Human-in-the-loop feedback:** every AI suggestion is logged next to the staff's final decision. Those decisions feed retraining, and the AI workspace shows the staff agreement rate.
+- **MLOps basics:** versioned model artifacts with a model card, cross-validated per-category metrics, and a CI quality gate that fails the build if macro-F1 drops.
+- **Production habits:** rate limiting, structured logs, an open-redirect guard, migrations on serverless cold start (with an advisory lock), and 54 automated tests.
+
+See [docs/AI_SYSTEM.md](docs/AI_SYSTEM.md) for the full design.
+
+> **Prototype notice:** this is a portfolio/demo application, not a municipal production service. The included classifier is trained on a small hand-written dataset. Model output and rule-based priority suggestions are not validated for operational decisions; staff must review them. Do not enter sensitive personal information.
 
 ## Product tour
 
@@ -25,7 +37,7 @@ If screenshots are not included in a source distribution, run the app using the 
 2. Sign in to open the staff-only operations dashboard.
 3. Filter/search the citywide queue, inspect report details and map locations, assign a department and staff owner, and update status or priority.
 4. Review the report event history and the prototype SLA-overdue indicators.
-5. Use the staff-only AI triage page to explore category, confidence, priority rationale, and similar reports.
+5. Use the staff-only AI workspace to run the triage pipeline, check the model card and per-category metrics, see where staff corrected the AI, and spot clusters of open reports.
 
 ## Architecture
 
@@ -37,7 +49,11 @@ flowchart LR
     Django --> API[DRF APIs]
     Django --> DB[(SQLite local / PostgreSQL deployment)]
     Django --> Uploads[Local media or S3-compatible object storage]
-    API --> Classifier[TF-IDF + Logistic Regression]
+    API --> Triage[AI triage service]
+    Triage -->|redacted text| LLM[Claude structured output]
+    Triage -->|fallback| Classifier[TF-IDF + Logistic Regression]
+    Triage --> Dupes[Geo + text duplicate search]
+    Triage --> Log[(AIPrediction log + staff feedback)]
     Django --> Map[Esri World Street Map tiles via Leaflet]
     Django --> Charts[Chart.js visualizations]
 ```
@@ -48,7 +64,7 @@ flowchart LR
 - **PostgreSQL in Compose; SQLite for local setup:** local onboarding remains lightweight, while the container stack exercises a production-style relational database.
 - **Leaflet + Esri World Street Map:** clickable report pins using Esri's public street basemap and its required source attribution. Tile access depends on internet connectivity and Esri's usage terms; production deployments with significant traffic should select a provider and plan that meet their needs.
 - **Chart.js:** accessible, responsive category and status visualizations based on database records.
-- **scikit-learn:** transparent TF-IDF and Logistic Regression baseline. The sample training corpus is synthetic, intentionally small, and not a claim of real-world accuracy.
+- **Claude (optional) + scikit-learn:** the LLM gives better accuracy and multilingual understanding; the TF-IDF + logistic regression model keeps the app working without an API key or during outages. Current classifier baseline: macro-F1 ≈ 0.60 (5-fold CV, 198 examples). It is not a claim of real-world accuracy.
 - **Guided onboarding:** role-specific quick tours help residents and staff learn the interface. The tour works offline; it is not a conversational LLM.
 
 ## Run locally
@@ -90,10 +106,11 @@ Vercel detects this Django project through `WSGI_APPLICATION` and the Python dep
 1. Import `tarun-jaiin/civiclens-ai` from the Vercel dashboard and keep the project root at the repository root.
 2. Add a managed PostgreSQL database through Vercel Marketplace (for example, Neon) and make its pooled PostgreSQL URL available to the project as `DATABASE_URL`.
 3. Add `DJANGO_SECRET_KEY` (generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"`), `DJANGO_DEBUG=False`, and `DJANGO_SECURE_SSL_REDIRECT=True`. Add any custom domain to `DJANGO_ALLOWED_HOSTS` and its `https://` origin to `DJANGO_CSRF_TRUSTED_ORIGINS`. Vercel deployment hostnames are added automatically.
-4. Deploy from Vercel. Apply migrations once against the managed database from a secure environment that can access its pooled connection URL. Vercel does not allow sensitive production variables to be pulled through `vercel env pull`; use an approved secret manager or the database provider's secure connection flow instead. Never print the URL or commit it to Git.
-5. Create the first staff account using a local environment with the production database variables loaded: `python manage.py createsuperuser`. Resident registration remains public.
+4. Optional: add `ANTHROPIC_API_KEY` to turn on LLM triage (the local classifier is used without it). Demo mode is on by default on Vercel; set `CIVICLENS_DEMO_MODE=false` for a non-demo deployment.
+5. Deploy from Vercel. Pending migrations are applied automatically when the first instance starts.
+6. Create the first staff account using a local environment with the production database variables loaded: `python manage.py createsuperuser`. Resident registration remains public.
 
-No object-storage service is required. Photo uploads are disabled on Vercel by default because function filesystems are ephemeral; they remain available locally. If durable report photos are needed later, configure an S3-compatible provider by setting `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` together, plus `AWS_S3_ENDPOINT_URL` and `AWS_S3_REGION_NAME` when your provider requires them. Vercel Functions use an ephemeral writable `/tmp`, used for the classifier's generated model cache. Database migrations are intentionally not run during builds; run them once against the managed database before using the deployment. Review Vercel and database provider quotas or charges before sharing the app publicly.
+No object-storage service is required. Photo uploads are disabled on Vercel by default because function filesystems are ephemeral; they remain available locally. If durable report photos are needed later, configure an S3-compatible provider by setting `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` together, plus `AWS_S3_ENDPOINT_URL` and `AWS_S3_REGION_NAME` when your provider requires them. Vercel Functions use an ephemeral writable `/tmp`, used for the classifier's generated model cache. Database migrations are not run during builds, because the build cannot reach the database. Instead each new serverless instance applies pending migrations at start-up (guarded by a PostgreSQL advisory lock) and, in demo mode, seeds the demo data once. Set `CIVICLENS_AUTO_MIGRATE=false` to turn this off and migrate manually. Review Vercel and database provider quotas or charges before sharing the app publicly.
 
 ## Deploy a portfolio demo to Render
 
@@ -116,7 +133,8 @@ The app accepts Render's `DATABASE_URL` as well as the separate PostgreSQL envir
 | `/citizen/` | Authenticated resident | Submit, map, and follow your own reports |
 | `/dashboard/` | Authenticated staff (`is_staff`) | Citywide filters, charts, report map, department assignment, and SLA overview |
 | `/complaint/<id>/` | Owner or staff | Report details, event history, and AI suggestion; staff can assign and update |
-| `/assistant/` | Authenticated staff | AI-assisted triage and similar-report exploration |
+| `/assistant/` | Authenticated staff | AI workspace: triage sandbox, model card, monitoring, hotspots, staff corrections |
+| `/demo/<resident\|staff>/` | Public (POST, demo mode only) | One-click sign-in to fictional demo accounts |
 | `/api/` | See API auth rules | Existing DRF endpoints |
 
 Unauthorized users are redirected or denied. Residents cannot view another resident's report or use staff status-update actions.
@@ -129,7 +147,8 @@ Unauthorized users are redirected or denied. Residents cannot view another resid
 - `GET, POST /api/complaints/` — authenticated; residents see/create their own reports, staff can view the citywide list
 - `GET /api/complaints/<id>/` — authenticated report detail subject to ownership
 - `POST /api/ai/predict/` — authenticated; residents receive matches from their own reports, staff can compare the citywide queue
-- `GET /api/ai/status/` — model status and evaluation metrics when available
+- `GET /api/ai/status/` — model version, algorithm and evaluation metrics
+- `GET /api/ai/monitoring/` — staff-only prediction monitoring and hotspots
 - `GET /api/analytics/dashboard/` — staff-only aggregate dashboard counts
 - `GET /api/schema/` — machine-readable OpenAPI schema
 - `GET /healthz/` — application and database readiness check
@@ -142,15 +161,19 @@ The browser UI uses Django session authentication and CSRF-protected form posts.
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
+python manage.py evaluate_model --min-macro-f1 0.55
 ```
+
+Retrain the classifier (optionally including staff-confirmed labels) with `python manage.py train_model --include-feedback --min-macro-f1 0.55`. Load demo data locally with `python manage.py seed_demo` and set `CIVICLENS_DEMO_MODE=true` to show the one-click demo buttons.
 
 GitHub Actions runs these checks for pull requests and pushes to `main`. The OpenAPI schema is available at `/api/schema/`; `/healthz/` checks application and database readiness.
 
 ## Known limitations and next steps
 
-- Small synthetic ML corpus: collect consented, representative, labeled data and evaluate per class before claiming model quality.
+- Small hand-written ML corpus: the staff-feedback loop is the route to real labelled data. Add a time-split held-out test set before claiming model quality.
 - AI predictions and rule-based priority are advisory; human decisions must remain authoritative.
-- Similar-report matching is lightweight text similarity, not geospatial duplicate adjudication.
+- Duplicate detection uses character TF-IDF with distance and recency. Sentence embeddings (pgvector) would catch paraphrases with little word overlap.
+- The public demo lets anyone act as demo staff. Disable it with `CIVICLENS_DEMO_MODE=false` for any real deployment.
 - The map uses browser/network-hosted Esri World Street Map tiles; production traffic may require a contracted tile plan or self-hosting.
 - No email/SMS delivery or persistent notification center. Assignment, event history, feedback, and SLA indicators are prototype workflows; SLA targets are hard-coded examples and must be replaced with approved local policy before operational use.
 - Uploaded-image serving and database backups need deployment-specific storage/retention policies.

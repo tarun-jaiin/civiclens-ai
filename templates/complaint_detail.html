@@ -87,14 +87,42 @@
   <div class="col-xl-4">
     <section class="section-shell mb-4">
       <span class="step-tag">AI-ASSISTED TRIAGE</span>
-      <h2 class="h5 mt-2">Classification suggestion</h2>
+      <h2 class="h5 mt-2">Triage suggestion</h2>
       <p class="panel-intro">A suggestion for staff review—not an automated decision.</p>
       <div class="insight-box">
-        <div><span>Suggested category</span><strong>{{ prediction.category }}</strong></div>
-        <div><span>Model confidence</span><strong>{{ prediction.confidence_percent }}%</strong></div>
+        <div><span>Suggested category</span><strong>{{ prediction_category_label }}</strong></div>
+        <div><span>Confidence</span><strong>{{ prediction_confidence_percent }}%</strong></div>
+        <div><span>Suggested priority</span><strong><span class="badge priority-badge {{ prediction.predicted_priority|lower }}">{{ prediction.predicted_priority|title }}</span></strong></div>
         <div><span>Human review</span><strong>{{ prediction.needs_human_review|yesno:"Recommended,Not flagged" }}</strong></div>
       </div>
+      {% if user.is_staff %}
+        {% if prediction.summary %}<p class="ai-rationale mt-3 mb-1"><strong>Summary:</strong> {{ prediction.summary }}</p>{% endif %}
+        <p class="ai-rationale mt-2">{{ prediction.rationale }}</p>
+        <p class="model-meta">{{ prediction.get_source_display }} · {{ prediction.model_version }} · {{ prediction.latency_ms }} ms</p>
+        {% if prediction.final_category %}
+          <p class="model-meta">Staff decision recorded: {{ prediction.final_category }}{% if prediction.category_accepted %} (AI suggestion accepted){% else %} (AI suggestion corrected){% endif %}</p>
+        {% endif %}
+      {% endif %}
     </section>
+    {% if user.is_staff %}
+      <section class="section-shell mb-4">
+        <span class="step-tag">POSSIBLE DUPLICATES</span>
+        <h2 class="h5 mt-2">Nearby similar reports</h2>
+        <p class="panel-intro">Scored on text similarity, distance and how recent each report is.</p>
+        {% if duplicates %}
+          <ul class="duplicate-list">
+            {% for item in duplicates %}
+              <li>
+                <a href="{% url 'report-detail' item.complaint_id %}">{{ item.title }}</a>
+                <small>{{ item.score|floatformat:2 }} match{% if item.distance_m != None %} · {{ item.distance_m }} m away{% endif %} · {{ item.age_days|floatformat:0 }} days old</small>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No likely duplicates found.</p>
+        {% endif %}
+      </section>
+    {% endif %}
     {% if user.is_staff %}
       <section class="section-shell">
         <span class="step-tag">STAFF ACTION</span>
@@ -105,6 +133,13 @@
           <select id="detail-status" name="status" class="form-select mb-3">
             {% for value, label in complaint.STATUS_CHOICES %}
               <option value="{{ value }}" {% if complaint.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <label class="form-label" for="detail-category">Category</label>
+          <select id="detail-category" name="category" class="form-select mb-3">
+            {% for value, label in complaint.CATEGORY_CHOICES %}
+              <option value="{{ value }}" {% if complaint.category == value %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
           <label class="form-label" for="detail-priority">Priority</label>

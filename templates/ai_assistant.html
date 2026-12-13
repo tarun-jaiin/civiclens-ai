@@ -1,59 +1,131 @@
 {% extends "base.html" %}
-{% block title %}Civic Knowledge Assistant{% endblock %}
+{% block title %}AI workspace | CivicLens AI{% endblock %}
 {% block content %}
+<div class="workspace-heading">
+  <div>
+    <span class="eyebrow">OPERATIONS / AI WORKSPACE</span>
+    <h1>AI triage &amp; model monitoring</h1>
+    <p>Test the triage pipeline, see how the model performs, and check how often staff agree with it.</p>
+  </div>
+  <span class="role-chip"><i></i> {% if card.llm_enabled %}LLM: {{ card.llm_model }} + local fallback{% else %}Local classifier (LLM not configured){% endif %}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-label">Predictions ({{ monitoring.window_days }} days)</span><strong class="metric-value">{{ monitoring.total_predictions }}</strong><span class="metric-foot">{{ monitoring.llm_predictions }} LLM · {{ monitoring.classifier_predictions }} classifier</span></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card success"><span class="metric-label">Staff agreement</span><strong class="metric-value">{% if monitoring.agreement_rate != None %}{{ monitoring.agreement_rate }}%{% else %}—{% endif %}</strong><span class="metric-foot">Category kept on {{ monitoring.reviewed_total }} reviewed reports</span></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card warning"><span class="metric-label">Flagged for review</span><strong class="metric-value">{{ monitoring.review_rate }}%</strong><span class="metric-foot">Low confidence or high priority</span></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-label">Average latency</span><strong class="metric-value">{{ monitoring.avg_latency_ms }}<small class="fs-6"> ms</small></strong><span class="metric-foot">Average confidence {{ monitoring.avg_confidence }}%</span></div></div>
+</div>
+
 <div class="row g-4">
   <div class="col-lg-5">
-    <div class="section-shell">
-      <h3 class="mb-3">Civic knowledge assistant</h3>
-      <p class="text-muted">Describe a civic issue and the system will estimate the category, probable priority, and similar reports.</p>
+    <div class="section-shell mb-4">
+      <span class="step-tag">TRIAGE SANDBOX</span>
+      <h2 class="h5 mt-2">Run the pipeline</h2>
+      <p class="panel-intro">Category, priority, department routing and duplicate search, exactly as a new report would get. English, Hindi or Gujarati text works.</p>
       <form method="post">
         {% csrf_token %}
         <div class="mb-3">
           <label class="form-label" for="description">Issue description</label>
-          <textarea id="description" name="description" class="form-control" rows="6" placeholder="Example: Flooded road due to burst water pipe near the school gate."></textarea>
+          <textarea id="description" name="description" class="form-control" rows="5" maxlength="5000" placeholder="Example: Open manhole near the school gate, kids walk past it every morning.">{{ description }}</textarea>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3 sample-chips">
+          <button type="button" class="btn btn-light btn-sm" data-sample="Bijli ka taar neeche latak raha hai near the tea stall, bahut khatarnak hai">Hinglish hazard</button>
+          <button type="button" class="btn btn-light btn-sm" data-sample="Deep pothole outside the school gate, a scooter fell this morning">Duplicate pothole</button>
+          <button type="button" class="btn btn-light btn-sm" data-sample="Loud music from the wedding hall continues past midnight every weekend">Noise complaint</button>
         </div>
         <button type="submit" class="btn btn-primary">Run analysis</button>
       </form>
     </div>
-  </div>
 
-  <div class="col-lg-7">
-    <div class="section-shell">
-      {% if result %}
-        <h4>Analysis output</h4>
-        <div class="insight-box mb-3">
-          <div><span>Predicted category</span><strong>{{ result.prediction.category }}</strong></div>
-          <div><span>Confidence</span><strong>{{ result.prediction.confidence }}</strong></div>
-          <div><span>Human review required</span><strong>{{ result.prediction.needs_human_review|yesno:'Yes,No' }}</strong></div>
+    {% if result %}
+      <div class="section-shell mb-4">
+        <span class="step-tag">RESULT · {{ result.source }}</span>
+        <div class="insight-box mt-3 mb-3">
+          <div><span>Category</span><strong>{{ result.category_label }}</strong></div>
+          <div><span>Confidence</span><strong>{{ result.confidence_percent }}%</strong></div>
+          <div><span>Priority</span><strong><span class="badge priority-badge {{ result.priority|lower }}">{{ result.priority|title }}</span></strong></div>
+          <div><span>Route to</span><strong>{{ result.department }}</strong></div>
         </div>
-
-        <div class="insight-box mb-3">
-          <div><span>Predicted priority</span><strong>{{ result.priority.predicted_priority }}</strong></div>
-          <div><span>Review required</span><strong>{{ result.priority.requires_human_review|yesno:'Yes,No' }}</strong></div>
-        </div>
-
-        <h5>Reasons</h5>
+        {% if result.summary %}<p class="ai-rationale"><strong>Summary:</strong> {{ result.summary }}</p>{% endif %}
         <ul class="feature-list">
-          {% for reason in result.priority.reasons %}
-            <li>{{ reason }}</li>
-          {% endfor %}
+          {% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}
         </ul>
-
-        <h5 class="mt-4">Similar issues</h5>
-        {% if result.similar %}
-          <ul class="feature-list">
-            {% for item in result.similar %}
-              <li>{{ item.title }} — similarity {{ item.score }}</li>
+        {% if result.alternatives %}
+          <p class="model-meta">Runner-up: {% for alt in result.alternatives %}{{ alt.label }} {{ alt.percent }}%{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+        {% endif %}
+        <h3 class="h6 mt-3">Similar reports</h3>
+        {% if result.duplicates %}
+          <ul class="duplicate-list">
+            {% for item in result.duplicates %}
+              <li><a href="{% url 'report-detail' item.complaint_id %}">{{ item.title }}</a><small>{{ item.score|floatformat:2 }} match · {{ item.age_days|floatformat:0 }} days old</small></li>
             {% endfor %}
           </ul>
         {% else %}
-          <p class="text-muted mb-0">No similar reports found.</p>
+          <p class="text-muted small mb-0">No similar reports found.</p>
         {% endif %}
+        <p class="model-meta mt-3">{{ result.model_version }} · {{ result.latency_ms }} ms{% if result.needs_human_review %} · flagged for human review{% endif %}</p>
+      </div>
+    {% endif %}
+
+    <div class="section-shell">
+      <span class="step-tag">HOTSPOTS</span>
+      <h2 class="h5 mt-2">Clusters of open reports</h2>
+      <p class="panel-intro">Open reports grouped into ~650 m cells. Clusters often mean one underlying problem.</p>
+      {% if hotspots %}
+        <ul class="duplicate-list">
+          {% for spot in hotspots %}
+            <li><strong>{{ spot.count }} open reports</strong> · mostly {{ spot.top_category_label }}<small>{{ spot.latitude }}, {{ spot.longitude }} · reports {% for id in spot.report_ids %}<a href="{% url 'report-detail' id %}">#{{ id }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</small></li>
+          {% endfor %}
+        </ul>
       {% else %}
-        <div class="empty-state">
-          <p>Awaiting analysis.</p>
-          <span>Run the AI model to inspect classification and priority suggestions.</span>
-        </div>
+        <p class="text-muted small mb-0">No clusters yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="section-shell mb-4">
+      <div class="panel-heading">
+        <div><span class="step-tag">MODEL CARD</span><h2 class="h5 mt-2 mb-0">{{ card.model_name }}</h2></div>
+        <span class="subtle-count">v{{ card.version }}</span>
+      </div>
+      <div class="detail-grid mb-3">
+        <div><span>Algorithm</span><strong>{{ card.algorithm }}</strong></div>
+        <div><span>Evaluation</span><strong>{{ card.metrics.evaluation }}</strong></div>
+        <div><span>Macro-F1</span><strong>{{ card.metrics.macro_f1|floatformat:3 }}</strong></div>
+        <div><span>Accuracy</span><strong>{{ card.metrics.accuracy|floatformat:3 }}</strong></div>
+        <div><span>Training examples</span><strong>{{ card.training_examples }}{% if card.feedback_examples %} ({{ card.feedback_examples }} from staff){% endif %}</strong></div>
+        <div><span>Trained</span><strong>{{ card.trained_at|slice:":10" }}{% if card.trained_at_runtime %} (runtime){% endif %}</strong></div>
+      </div>
+      <div class="table-responsive">
+        <table class="table modern-table">
+          <thead><tr><th>Category</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th></tr></thead>
+          <tbody>
+            {% for row in card.per_class_rows %}
+              <tr>
+                <td>{{ row.label }}</td><td>{{ row.precision|floatformat:2 }}</td><td>{{ row.recall|floatformat:2 }}</td>
+                <td><span class="f1-bar" style="--f1: {{ row.f1|floatformat:2 }}">{{ row.f1|floatformat:2 }}</span></td><td>{{ row.support }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="method-note">{{ card.intended_use }} {{ card.limitations }}</p>
+    </div>
+
+    <div class="section-shell">
+      <span class="step-tag">FEEDBACK LOOP</span>
+      <h2 class="h5 mt-2">Where staff corrected the AI</h2>
+      <p class="panel-intro">Every staff decision is stored next to the AI suggestion. <code>python manage.py train_model --include-feedback</code> retrains on these labels and refuses to publish a model that fails the quality gate.</p>
+      {% if monitoring.top_corrections %}
+        <ul class="duplicate-list">
+          {% for item in monitoring.top_corrections %}
+            <li>{{ item.from }} → <strong>{{ item.to }}</strong><small>{{ item.count }} correction{{ item.count|pluralize }}</small></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted small mb-0">No corrections recorded yet.</p>
       {% endif %}
     </div>
   </div>

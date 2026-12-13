@@ -15,6 +15,7 @@ urlpatterns = [
     path("", analytics_views.homepage, name="homepage"),
     path("login/", analytics_views.login_view, name="web-login"),
     path("logout/", analytics_views.logout_view, name="logout"),
+    path("demo/<str:role>/", analytics_views.demo_login, name="demo-login"),
     path("register/", analytics_views.register_view, name="resident-register"),
     path("citizen/", analytics_views.citizen_dashboard, name="citizen-dashboard"),
     path("complaint/<int:pk>/", analytics_views.complaint_detail, name="report-detail"),

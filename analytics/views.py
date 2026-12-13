@@ -9,12 +9,15 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db import transaction
 from django.db.models import Avg, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.crypto import get_random_string
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
-from ai_engine.services import ComplaintClassifier
+from ai_engine.insights import hotspots, model_card, model_monitoring
+from ai_engine.services import record_staff_decision, run_triage
 from complaints.forms import ComplaintForm, ResolutionFeedbackForm
 from complaints.models import Complaint, ComplaintHistory
 from complaints.sla import breached_complaints
@@ -25,7 +28,33 @@ def _dashboard_for(user):
 
 
 def homepage(request):
-    return render(request, "landing.html")
+    return render(request, "landing.html", {"demo_mode": settings.DEMO_MODE})
+
+
+@require_POST
+def demo_login(request, role):
+    """One-click access to the public demo with fictional accounts. Each
+    visitor gets a private resident account so reports stay separate."""
+    if not settings.DEMO_MODE or role not in {"resident", "staff"}:
+        messages.error(request, "The demo is not enabled on this deployment.")
+        return redirect("homepage")
+    if role == "staff":
+        user = User.objects.filter(username="demo_staff", is_staff=True).first()
+        if user is None:
+            messages.error(request, "Demo data is still being prepared. Try again in a moment.")
+            return redirect("homepage")
+    else:
+        user = User.objects.create(
+            username=f"visitor_{get_random_string(8).lower()}", first_name="Demo visitor"
+        )
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    messages.info(
+        request,
+        "You are exploring the public demo. All people and reports here are fictional.",
+    )
+    return redirect(_dashboard_for(user))
 
 
 def register_view(request):
@@ -73,9 +102,6 @@ def citizen_dashboard(request):
     if request.method == "POST" and form.is_valid():
         complaint = form.save(commit=False)
         complaint.user = request.user
-        complaint.priority = ComplaintClassifier().explain_priority(
-            complaint.description, complaint.category
-        )["predicted_priority"]
         complaint.save()
         ComplaintHistory.objects.create(
             complaint=complaint,
@@ -83,6 +109,32 @@ def citizen_dashboard(request):
             event_type="CREATED",
             new_value=complaint.status,
             note="Report submitted by resident.",
+        )
+        triage = run_triage(
+            complaint.title,
+            complaint.description,
+            complaint.latitude,
+            complaint.longitude,
+            scope=Complaint.objects.all(),
+            complaint=complaint,
+        )
+        complaint.priority = triage["priority"]
+        complaint.department = triage["department"]
+        complaint.save(update_fields=["priority", "department", "updated_at"])
+        duplicate_note = (
+            f" Possible duplicate of {len(triage['duplicates'])} nearby report(s)."
+            if triage["duplicates"]
+            else ""
+        )
+        ComplaintHistory.objects.create(
+            complaint=complaint,
+            event_type="AI_TRIAGE",
+            new_value=f"{triage['category']} · {triage['priority']}",
+            note=(
+                f"Routed to {complaint.get_department_display()} "
+                f"({triage['source'].lower()}, {round(triage['confidence'] * 100)}% confidence)."
+                f"{duplicate_note}"
+            ),
         )
         messages.success(request, f"Report {complaint.reference_number} was submitted.")
         return redirect("citizen-dashboard")
@@ -123,14 +175,33 @@ def complaint_detail(request, pk):
         messages.error(request, "You can only view your own reports.")
         return redirect("citizen-dashboard")
 
-    prediction = ComplaintClassifier().predict(complaint.description)
-    prediction["confidence_percent"] = round(prediction["confidence"] * 100)
+    prediction = complaint.ai_predictions.order_by("-created_at").first()
+    if prediction is None:
+        run_triage(
+            complaint.title,
+            complaint.description,
+            complaint.latitude,
+            complaint.longitude,
+            scope=Complaint.objects.all(),
+            complaint=complaint,
+            use_llm=False,
+        )
+        prediction = complaint.ai_predictions.order_by("-created_at").first()
+    duplicates = []
+    if request.user.is_staff and prediction.duplicate_candidates:
+        duplicate_ids = [item["complaint_id"] for item in prediction.duplicate_candidates]
+        existing = set(Complaint.objects.filter(pk__in=duplicate_ids).values_list("pk", flat=True))
+        duplicates = [item for item in prediction.duplicate_candidates if item["complaint_id"] in existing]
+    category_labels = dict(Complaint.CATEGORY_CHOICES)
     return render(
         request,
         "complaint_detail.html",
         {
             "complaint": complaint,
             "prediction": prediction,
+            "prediction_category_label": category_labels.get(prediction.predicted_category, prediction.predicted_category),
+            "prediction_confidence_percent": round(prediction.confidence * 100),
+            "duplicates": duplicates,
             "feedback_form": ResolutionFeedbackForm(instance=complaint),
             "staff_users": User.objects.filter(is_staff=True).order_by("username"),
         },
@@ -235,6 +306,7 @@ def update_complaint_status(request, pk):
 
     complaint = get_object_or_404(Complaint, pk=pk)
     next_status = request.POST.get("status")
+    next_category = request.POST.get("category", complaint.category)
     next_priority = request.POST.get("priority", complaint.priority)
     next_department = request.POST.get("department", complaint.department)
     next_assignee_id = request.POST.get(
@@ -248,6 +320,8 @@ def update_complaint_status(request, pk):
 
     if next_status not in {choice[0] for choice in Complaint.STATUS_CHOICES}:
         messages.error(request, "Choose a valid report status.")
+    elif next_category not in {choice[0] for choice in Complaint.CATEGORY_CHOICES}:
+        messages.error(request, "Choose a valid category.")
     elif next_priority not in {choice[0] for choice in Complaint.PRIORITY_CHOICES}:
         messages.error(request, "Choose a valid report priority.")
     elif next_department not in {choice[0] for choice in Complaint.DEPARTMENT_CHOICES}:
@@ -257,6 +331,7 @@ def update_complaint_status(request, pk):
     else:
         changes = [
             ("STATUS", str(complaint.status), str(next_status)),
+            ("CATEGORY", str(complaint.category), str(next_category)),
             ("PRIORITY", str(complaint.priority), str(next_priority)),
             ("ASSIGNMENT", str(complaint.department), str(next_department)),
             (
@@ -267,12 +342,14 @@ def update_complaint_status(request, pk):
         ]
         with transaction.atomic():
             complaint.status = next_status
+            complaint.category = next_category
             complaint.priority = next_priority
             complaint.department = next_department
             complaint.assigned_to = next_assignee
             complaint.save(
                 update_fields=[
                     "status",
+                    "category",
                     "priority",
                     "department",
                     "assigned_to",
@@ -288,7 +365,13 @@ def update_complaint_status(request, pk):
                         old_value=old_value,
                         new_value=new_value,
                     )
+            record_staff_decision(complaint)
         messages.success(request, f"{complaint.reference_number} status updated.")
+    next_url = request.POST.get("next", "")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
     return redirect("admin-dashboard")
 
 
@@ -324,36 +407,37 @@ def submit_resolution_feedback(request, pk):
 @login_required(login_url="/login/")
 def knowledge_assistant(request):
     if not request.user.is_staff:
-        messages.error(request, "The AI triage workspace is for authorized city staff.")
+        messages.error(request, "The AI workspace is for authorized city staff.")
         return redirect("citizen-dashboard")
 
     result = None
     description = ""
     if request.method == "POST":
-        description = request.POST.get("description", "").strip()
+        description = request.POST.get("description", "").strip()[:5000]
         if description:
-            classifier = ComplaintClassifier()
-            prediction = classifier.predict(description)
-            similar = classifier.find_similar_complaints(
-                description,
-                list(
-                    Complaint.objects.order_by("-created_at")
-                    .values("id", "title", "description")[:15]
-                ),
-            )
-            result = {
-                "prediction": prediction,
-                "priority": classifier.explain_priority(
-                    description,
-                    prediction["category"],
-                    similar_reports=len(similar),
-                ),
-                "similar": similar,
-            }
+            result = run_triage("", description, scope=Complaint.objects.all())
+            labels = dict(Complaint.CATEGORY_CHOICES)
+            result["category_label"] = labels.get(result["category"], result["category"])
+            result["confidence_percent"] = round(result["confidence"] * 100)
+            for alternative in result["alternatives"]:
+                alternative["label"] = labels.get(alternative["category"], alternative["category"])
+                alternative["percent"] = round(alternative["confidence"] * 100)
+    card = model_card()
+    spots = hotspots(Complaint.objects.all())
+    category_labels = dict(Complaint.CATEGORY_CHOICES)
+    for spot in spots:
+        spot["top_category_label"] = category_labels.get(spot["top_category"], spot["top_category"])
     return render(
         request,
         "ai_assistant.html",
-        {"result": result, "description": description},
+        {
+            "result": result,
+            "description": description,
+            "card": card,
+            "monitoring": model_monitoring(),
+            "hotspots": spots,
+            "category_labels": category_labels,
+        },
     )
 
 
